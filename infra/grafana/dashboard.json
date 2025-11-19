@@ -1,0 +1,27 @@
+{
+  "title": "SmartEats API",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Request Duration",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_ms_bucket[5m])) by (le))"
+        }
+      ],
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Request Count",
+      "targets": [
+        {
+          "expr": "sum(rate(http_request_duration_ms_count[1m]))"
+        }
+      ],
+      "id": 2
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

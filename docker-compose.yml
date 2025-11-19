@@ -1,0 +1,58 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+  backend:
+    build: ./backend
+    env_file: .env
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongo
+      - redis
+  frontend:
+    build: ./frontend
+    environment:
+      - VITE_API_BASE_URL=http://backend:4000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+  worker:
+    build: ./worker
+    env_file: .env
+    depends_on:
+      - mongo
+      - redis
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/dashboard.json:/var/lib/grafana/dashboards/dashboard.json:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.2
+    volumes:
+      - ./infra/logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    ports:
+      - "5044:5044"
+volumes:
+  mongo_data:
+  grafana_data:
